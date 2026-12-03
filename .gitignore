@@ -1,0 +1,14 @@
+# Dipendenze / build (il sito è statico, ma teniamo pulito)
+node_modules/
+.vercel/
+.vercelignore
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Artefatti locali e dati di progetto
+shots/
+.workbuddy-ai/
+*.log
