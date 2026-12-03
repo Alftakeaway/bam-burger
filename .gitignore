@@ -12,3 +12,6 @@ desktop.ini
 shots/
 .workbuddy-ai/
 *.log
+
+.vercel
+.env*
