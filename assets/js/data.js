@@ -19,6 +19,11 @@
     locale: 'it-IT',
     currency: 'EUR',
     storageKey: 'bam.cart.v1',
+    // orari per giorno (0 = domenica): [apertura, chiusura] in ore decimali
+    hours: {
+      0: [12, 23], 1: [12, 23], 2: [12, 23], 3: [12, 23], 4: [12, 23],
+      5: [12, 24], 6: [12, 24]
+    },
     booking: {
       slots: ['19:00', '19:30', '20:00', '20:30', '21:00', '21:30', '22:00'],
       maxParty: 8
@@ -32,7 +37,7 @@
     { id: 'all',    label: 'Tutti' },
     { id: 'burger', label: 'Smash Burger' },
     { id: 'veggie', label: 'Veggie' },
-    { id: 'spicy',  label: 'Piccante', icon: '🔥' },
+    { id: 'spicy',  label: 'Piccante' },
     { id: 'sides',  label: 'Loaded Fries & Sides' },
     { id: 'drinks', label: 'Drink & Shake' },
     { id: 'gf',     label: 'Senza glutine' }
@@ -45,131 +50,143 @@
   BAM.menu = [
     // --- Smash burger ---
     {
-      id: 'classic-bam', name: 'Classic BAM!', emoji: '🍔',
-      category: 'burger', tags: ['burger', 'best'], price: 9.5,
+      id: 'classic-bam', name: 'Classic BAM!',
+      category: 'burger', group: 'burger', tags: ['burger', 'best'], price: 9.5,
       desc: 'Smash 180 g, cheddar fuso, cetriolini, BAM! Sauce, potato bun tostato al burro.',
       ingredients: 'manzo cheddar cetriolini cipolla salsa bam'
     },
     {
-      id: 'double-trouble', name: 'Double Trouble', emoji: '🍔',
-      category: 'burger', tags: ['burger', 'best'], price: 12.5,
+      id: 'double-trouble', name: 'Double Trouble',
+      category: 'burger', group: 'burger', tags: ['burger', 'best'], price: 12.5,
       desc: 'Doppio smash, doppio cheddar, bacon croccante, cipolla crispy, BAM! Sauce.',
       ingredients: 'manzo doppio cheddar bacon cipolla crispy'
     },
     {
-      id: 'spicy-dynamite', name: 'Spicy Dynamite', emoji: '🔥',
-      category: 'burger', tags: ['burger', 'spicy'], price: 11,
+      id: 'spicy-dynamite', name: 'Spicy Dynamite',
+      category: 'burger', group: 'burger', tags: ['burger', 'spicy'], price: 11,
       desc: 'Smash 180 g, Monterey Jack, jalapeño freschi, chipotle mayo, hot honey.',
       ingredients: 'manzo jack jalapeno piccante chipotle hot honey'
     },
     {
-      id: 'truffle-blast', name: 'Truffle Blast', emoji: '🍄',
-      category: 'burger', tags: ['burger'], price: 12.9,
+      id: 'truffle-blast', name: 'Truffle Blast',
+      category: 'burger', group: 'burger', tags: ['burger'], price: 12.9,
       desc: 'Smash 180 g, cheddar, funghi salteati, crema al tartufo, rucola.',
       ingredients: 'manzo cheddar funghi tartufo rucola'
     },
     {
-      id: 'green-smash', name: 'Green Smash', emoji: '🌱',
-      category: 'veggie', tags: ['veggie', 'burger'], price: 10.5,
+      id: 'green-smash', name: 'Green Smash',
+      category: 'veggie', group: 'veggie', tags: ['veggie', 'burger'], price: 10.5,
       desc: 'Smash di ceci e lenticchie, cheddar vegano, avocado, pomodoro, salsa verde.',
       ingredients: 'ceci lenticchie vegano avocado pomodoro'
     },
     {
-      id: 'truffle-bomb', name: 'The Truffle Bomb', emoji: '💣',
-      category: 'burger', tags: ['burger', 'drop', 'spicy'], price: 13.9,
+      id: 'truffle-bomb', name: 'The Truffle Bomb',
+      category: 'burger', group: 'burger', tags: ['burger', 'drop', 'spicy'], price: 13.9,
       desc: 'Drop del mese: doppio smash, cheddar, crema al tartufo, cipolla crispy, bacon.',
       ingredients: 'manzo doppio cheddar tartufo bacon cipolla crispy'
     },
 
     // --- Fries & sides ---
     {
-      id: 'loaded-cheddar', name: 'Loaded Cheddar Fries', emoji: '🍟',
-      category: 'sides', tags: ['sides'], price: 6.5,
+      id: 'loaded-cheddar', name: 'Loaded Cheddar Fries',
+      category: 'sides', group: 'sides', tags: ['sides'], price: 6.5,
       desc: 'Patatine croccanti, cheddar fuso, bacon, cipolla crispy, BAM! Sauce.',
       ingredients: 'patatine cheddar bacon cipolla crispy'
     },
     {
-      id: 'loaded-pulled', name: 'Pulled & Hot Fries', emoji: '🌶️',
-      category: 'sides', tags: ['sides', 'spicy'], price: 7.5,
+      id: 'loaded-pulled', name: 'Pulled & Hot Fries',
+      category: 'sides', group: 'sides', tags: ['sides', 'spicy'], price: 7.5,
       desc: 'Patatine, pulled pork, jalapeño, chipotle mayo, formaggio fuso.',
       ingredients: 'patatine pulled pork jalapeno piccante chipotle'
     },
     {
-      id: 'fries-classic', name: 'Skin-on Fries', emoji: '🥔',
-      category: 'sides', tags: ['sides', 'veggie', 'gf'], price: 4,
+      id: 'fries-classic', name: 'Skin-on Fries',
+      category: 'sides', group: 'sides', tags: ['sides', 'veggie', 'gf'], price: 4,
       desc: 'Patate con la buccia, doppia frittura, sale affumicato.',
       ingredients: 'patate sale affumicato'
     },
     {
-      id: 'onion-rings', name: 'Onion Rings (6 pz)', emoji: '🧅',
-      category: 'sides', tags: ['sides', 'veggie'], price: 5,
+      id: 'onion-rings', name: 'Onion Rings (6 pz)',
+      category: 'sides', group: 'sides', tags: ['sides', 'veggie'], price: 5,
       desc: 'Anelli di cipolla croccanti, pastella alla birra, salsa BBQ.',
       ingredients: 'cipolla pastella birra bbq'
     },
     {
-      id: 'coleslaw', name: 'Smoky Coleslaw', emoji: '🥗',
-      category: 'sides', tags: ['sides', 'veggie', 'gf'], price: 4,
+      id: 'coleslaw', name: 'Smoky Coleslaw',
+      category: 'sides', group: 'sides', tags: ['sides', 'veggie', 'gf'], price: 4,
       desc: 'Cavolo cappuccio, carota, maionese affumicata, semi di senape.',
       ingredients: 'cavolo carota maionese senape'
     },
 
     // --- Drink & shake ---
     {
-      id: 'thick-shake', name: 'Thick Shake Vaniglia', emoji: '🥤',
-      category: 'drinks', tags: ['drinks'], price: 5.5,
+      id: 'thick-shake', name: 'Thick Shake Vaniglia',
+      category: 'drinks', group: 'drinks', tags: ['drinks'], price: 5.5,
       desc: 'Gelato artigianale alla vaniglia, latte intero, panna montata.',
       ingredients: 'gelato vaniglia latte panna'
     },
     {
-      id: 'choco-shake', name: 'Choco Bomb Shake', emoji: '🍫',
-      category: 'drinks', tags: ['drinks'], price: 6,
+      id: 'choco-shake', name: 'Choco Bomb Shake',
+      category: 'drinks', group: 'drinks', tags: ['drinks'], price: 6,
       desc: 'Cioccolato fondente, gelato, brownie sbriciolato, panna.',
       ingredients: 'cioccolato gelato brownie panna'
     },
     {
-      id: 'craft-lemonade', name: 'Craft Lemonade', emoji: '🍋',
-      category: 'drinks', tags: ['drinks', 'veggie', 'gf'], price: 3.5,
+      id: 'craft-lemonade', name: 'Craft Lemonade',
+      category: 'drinks', group: 'drinks', tags: ['drinks', 'veggie', 'gf'], price: 3.5,
       desc: 'Limoni freschi, zucchero di canna, menta, soda.',
       ingredients: 'limone menta soda'
     },
     {
-      id: 'iced-tea', name: 'Peach Iced Tea', emoji: '🍑',
-      category: 'drinks', tags: ['drinks', 'veggie', 'gf'], price: 3,
+      id: 'iced-tea', name: 'Peach Iced Tea',
+      category: 'drinks', group: 'drinks', tags: ['drinks', 'veggie', 'gf'], price: 3,
       desc: 'Tè nero freddo, pesca, limone, ghiaccio.',
       ingredients: 'te pesca limone'
     },
     {
-      id: 'craft-beer', name: 'Birra Artigianale', emoji: '🍺',
-      category: 'drinks', tags: ['drinks'], price: 5,
+      id: 'craft-beer', name: 'Birra Artigianale',
+      category: 'drinks', group: 'drinks', tags: ['drinks'], price: 5,
       desc: 'Lager del birrificio di quartiere, 33 cl. Sempre ghiacciata.',
       ingredients: 'birra lager'
     },
 
     // --- Salse extra ---
     {
-      id: 'sauce-bam', name: 'BAM! Sauce', emoji: '🫙',
-      category: 'sides', tags: ['sides', 'gf'], price: 1,
+      id: 'sauce-bam', name: 'BAM! Sauce',
+      category: 'sides', group: 'sauces', tags: ['sides', 'gf'], price: 1,
       desc: 'La nostra salsa signature: segreta, cremosa, leggermente piccante.',
       ingredients: 'salsa segreta'
     },
     {
-      id: 'sauce-bbq', name: 'Smoky BBQ', emoji: '🫙',
-      category: 'sides', tags: ['sides', 'gf'], price: 1,
+      id: 'sauce-bbq', name: 'Smoky BBQ',
+      category: 'sides', group: 'sauces', tags: ['sides', 'gf'], price: 1,
       desc: 'BBQ affumicata fatta in casa.',
       ingredients: 'bbq affumicata'
     },
     {
-      id: 'sauce-chipotle', name: 'Chipotle Mayo', emoji: '🫙',
-      category: 'sides', tags: ['sides', 'spicy', 'gf'], price: 1,
+      id: 'sauce-chipotle', name: 'Chipotle Mayo',
+      category: 'sides', group: 'sauces', tags: ['sides', 'spicy', 'gf'], price: 1,
       desc: 'Maionese al peperoncino chipotle.',
       ingredients: 'maionese chipotle piccante'
     },
     {
-      id: 'sauce-truffle', name: 'Truffle Cream', emoji: '🫙',
-      category: 'sides', tags: ['sides', 'gf'], price: 1.2,
+      id: 'sauce-truffle', name: 'Truffle Cream',
+      category: 'sides', group: 'sauces', tags: ['sides', 'gf'], price: 1.2,
       desc: 'Crema al tartufo nero.',
       ingredients: 'tartufo crema'
     }
+  ];
+
+
+  /* -------------------------------------------------------------------------
+     Gruppi del menu (ordine di stampa della lista)
+     ---------------------------------------------------------------------- */
+  BAM.menuGroups = [
+    { id: 'burger', label: 'Smash burger' },
+    { id: 'veggie', label: 'Veggie' },
+    { id: 'sides',  label: 'Fries & sides' },
+    { id: 'drinks', label: 'Drink & shake' },
+    { id: 'sauces', label: 'Salse' }
   ];
 
   /* -------------------------------------------------------------------------
@@ -234,13 +251,13 @@
   };
 
   /* -------------------------------------------------------------------------
-     Marquee
+     Fascia delle promesse (testo statico, nessun nastro scorrevole)
      ---------------------------------------------------------------------- */
-  BAM.marquee = [
-    'BAM! SMASHED DAILY',
-    'CROSTA CROCCANTE',
-    'POTATO BUN',
-    'SALSE HOMEMADE',
-    'ZERO SURGELATI'
+  BAM.claims = [
+    'Smashed daily',
+    'Zero surgelati',
+    'Potato bun al burro',
+    'Salse fatte in casa',
+    'Ritiro in 12 minuti'
   ];
 })(window);

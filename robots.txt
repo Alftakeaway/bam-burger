@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://bam-burger-three.vercel.app/sitemap.xml

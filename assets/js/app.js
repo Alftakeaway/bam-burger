@@ -24,6 +24,8 @@
   const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
   const esc = (str) => String(str == null ? '' : str).replace(/[&<>"']/g, (ch) => ESCAPES[ch]);
 
+  const icon = (id, cls = 'icon') => `<svg class="${cls}" aria-hidden="true"><use href="#${id}"></use></svg>`;
+
   const isoLocal = (date) => {
     const y = date.getFullYear();
     const m = String(date.getMonth() + 1).padStart(2, '0');
@@ -31,47 +33,72 @@
     return `${y}-${m}-${d}`;
   };
 
+
+  /* -------------------------------------------------------------------------
+     Stato di apertura (calcolato, non dichiarato)
+     ---------------------------------------------------------------------- */
+  function renderStatus() {
+    const label = $('#openStatus');
+    const dot = $('#statusDot');
+    if (!label || !dot) return;
+
+    const now = new Date();
+    const hours = cfg.hours[now.getDay()] || [12, 23];
+    const time = now.getHours() + now.getMinutes() / 60;
+    const hh = (value) => `${String(Math.floor(value) % 24).padStart(2, '0')}:00`;
+
+    if (time >= hours[0] && time < hours[1]) {
+      label.textContent = `Aperto fino alle ${hh(hours[1])}`;
+      dot.classList.remove('is-closed');
+    } else if (time < hours[0]) {
+      label.textContent = `Apre oggi alle ${hh(hours[0])}`;
+      dot.classList.add('is-closed');
+    } else {
+      const tomorrow = new Date(now.getTime() + 86400000);
+      const nextOpen = (cfg.hours[tomorrow.getDay()] || [12, 23])[0];
+      label.textContent = `Chiuso · apre domani alle ${hh(nextOpen)}`;
+      dot.classList.add('is-closed');
+    }
+  }
+
   /* -------------------------------------------------------------------------
      Toast
      ---------------------------------------------------------------------- */
   let toastTimer = 0;
 
-  function toast(message, emoji = '✅') {
+  function toast(message, kind = 'ok') {
     const el = $('#toast');
     if (!el) return;
-    el.innerHTML = `<span aria-hidden="true">${emoji}</span><span>${esc(message)}</span>`;
+    const glyph = kind === 'alert' ? 'i-alert' : kind === 'cart' ? 'i-basket' : 'i-check';
+    el.innerHTML = `${icon(glyph)}<span>${esc(message)}</span>`;
     el.classList.add('is-visible');
     window.clearTimeout(toastTimer);
     toastTimer = window.setTimeout(() => el.classList.remove('is-visible'), 2400);
   }
 
   /* -------------------------------------------------------------------------
-     Marquee
+     Fascia delle promesse
      ---------------------------------------------------------------------- */
-  function buildMarquees() {
-    const render = (words) => words
-      .map((word) => `<span class="marquee-item">${esc(word)} <span class="star">✦</span></span>`)
+  function buildClaims() {
+    const host = $('#claims');
+    if (!host || !BAM.claims) return;
+    host.innerHTML = BAM.claims
+      .map((claim) => `<span class="claim-item">${esc(claim)}</span>`)
       .join('');
-
-    const forward = render(BAM.marquee);
-    const backward = render([...BAM.marquee].reverse());
-
-    $('#marquee1').innerHTML = forward + forward;
-    $('#marquee2').innerHTML = backward + backward;
   }
 
   /* -------------------------------------------------------------------------
-     Menu: chip, card, filtri
+     Menu: filtri, lista, conteggio
      ---------------------------------------------------------------------- */
   function renderChips() {
-    const host = $('#filterChips');
-    host.innerHTML = BAM.categories.map((cat) => {
+    const active = store.getState().filter;
+    $('#filterChips').innerHTML = BAM.categories.map((cat) => {
       const count = cat.id === 'all'
         ? BAM.menu.length
         : BAM.menu.filter((item) => item.tags.includes(cat.id)).length;
-      const icon = cat.icon ? ` <span aria-hidden="true">${cat.icon}</span>` : '';
-      const active = cat.id === store.getState().filter;
-      return `<button type="button" class="chip" data-action="filter" data-filter="${cat.id}" aria-pressed="${active}">${esc(cat.label)}${icon}<span class="chip-count">${count}</span></button>`;
+      return `<button type="button" class="chip" data-action="filter" data-filter="${cat.id}" aria-pressed="${cat.id === active}">
+        ${esc(cat.label)}<span class="chip-count">${count}</span>
+      </button>`;
     }).join('');
   }
 
@@ -82,30 +109,42 @@
     });
   }
 
-  function badgeFor(item) {
-    if (item.tags.includes('drop')) return '<span class="mc-badge drop">Drop</span>';
-    if (item.tags.includes('best')) return '<span class="mc-badge best">Best seller</span>';
-    if (item.tags.includes('spicy')) return '<span class="mc-badge hot">Hot 🔥</span>';
-    if (item.tags.includes('veggie')) return '<span class="mc-badge veggie">Veggie</span>';
+  function tagFor(item) {
+    if (item.tags.includes('drop')) return 'Drop';
+    if (item.tags.includes('best')) return 'Best seller';
+    if (item.tags.includes('spicy')) return 'Piccante';
+    if (item.tags.includes('veggie')) return 'Veggie';
     return '';
   }
 
+  function itemTemplate(item) {
+    const haystack = `${item.name} ${item.desc} ${item.ingredients}`.toLowerCase();
+    const tag = tagFor(item);
+    return `
+      <article class="menu-item" data-tags="${esc(item.tags.join(' '))}" data-search="${esc(haystack)}">
+        <div class="mi-head">
+          <h4 class="mi-name">${esc(item.name)}</h4>
+          ${tag ? `<span class="mi-tag">${esc(tag)}</span>` : ''}
+          <span class="mi-leader" aria-hidden="true"></span>
+          <span class="mi-price">${eur(item.price)}</span>
+          <button type="button" class="mi-add" data-action="add-item" data-id="${esc(item.id)}"
+                  aria-label="Aggiungi ${esc(item.name)} al vassoio">
+            ${icon('i-plus')}
+          </button>
+        </div>
+        <p class="mi-desc">${esc(item.desc)}</p>
+      </article>`;
+  }
+
   function renderMenu() {
-    $('#menuGrid').innerHTML = BAM.menu.map((item) => {
-      const haystack = `${item.name} ${item.desc} ${item.ingredients}`.toLowerCase();
+    $('#menuGroups').innerHTML = BAM.menuGroups.map((group) => {
+      const items = BAM.menu.filter((item) => item.group === group.id);
+      if (!items.length) return '';
       return `
-        <article class="menu-card" data-id="${esc(item.id)}" data-tags="${esc(item.tags.join(' '))}" data-search="${esc(haystack)}">
-          <div class="mc-top">
-            <span class="mc-emoji" aria-hidden="true">${item.emoji}</span>
-            ${badgeFor(item)}
-          </div>
-          <h3 class="mc-name">${esc(item.name)}</h3>
-          <p class="mc-desc">${esc(item.desc)}</p>
-          <div class="mc-foot">
-            <span class="mc-price">${eur(item.price)}</span>
-            <button type="button" class="add-btn" data-action="add-item" data-id="${esc(item.id)}" aria-label="Aggiungi ${esc(item.name)} al vassoio">+</button>
-          </div>
-        </article>`;
+        <section class="menu-group" data-group="${group.id}">
+          <h3 class="menu-group-title">${esc(group.label)}</h3>
+          ${items.map(itemTemplate).join('')}
+        </section>`;
     }).join('');
   }
 
@@ -114,16 +153,24 @@
     const q = query.trim().toLowerCase();
     let visible = 0;
 
-    $$('#menuGrid .menu-card').forEach((card) => {
-      const tags = card.dataset.tags.split(' ');
+    $$('#menuGroups .menu-item').forEach((item) => {
+      const tags = item.dataset.tags.split(' ');
       const matchesFilter = filter === 'all' || tags.includes(filter);
-      const matchesQuery = !q || card.dataset.search.includes(q);
+      const matchesQuery = !q || item.dataset.search.includes(q);
       const show = matchesFilter && matchesQuery;
-      card.classList.toggle('is-hidden', !show);
+      item.hidden = !show;
       if (show) visible += 1;
     });
 
+    $$('#menuGroups .menu-group').forEach((group) => {
+      const anyVisible = Array.from(group.querySelectorAll('.menu-item')).some((item) => !item.hidden);
+      group.hidden = !anyVisible;
+    });
+
     $('#emptyState').hidden = visible > 0;
+    $('#menuCount').textContent = (q || filter !== 'all')
+      ? `${visible} ${visible === 1 ? 'piatto' : 'piatti'}`
+      : '';
   }
 
   /* -------------------------------------------------------------------------
@@ -138,7 +185,10 @@
           ? builder.extras.includes(opt.value)
           : builder[group.id] === opt.value;
         const note = opt.note ? ` <small>${esc(opt.note)}</small>` : '';
-        return `<button type="button" class="opt${active ? ' is-active' : ''}" data-action="builder" data-group="${group.id}" data-value="${esc(opt.value)}" aria-pressed="${active}">${esc(opt.label)}${note}</button>`;
+        return `<button type="button" class="opt${active ? ' is-active' : ''}" data-action="builder"
+                  data-group="${group.id}" data-value="${esc(opt.value)}" aria-pressed="${active}">
+                  ${esc(opt.label)}${note}
+                </button>`;
       }).join('');
 
       return `
@@ -176,69 +226,91 @@
   /* -------------------------------------------------------------------------
      Prenotazione
      ---------------------------------------------------------------------- */
+  function fillTimeSlots() {
+    const dayInput = $('#bDay');
+    const select = $('#bTime');
+    const now = new Date();
+    const nowHM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    const isToday = dayInput.value === isoLocal(now);
+
+    const options = cfg.booking.slots
+      .map((slot) => ({ slot, disabled: isToday && slot <= nowHM }))
+      .filter((entry) => !entry.disabled);
+
+    if (!options.length) {
+      select.innerHTML = '<option value="">Nessun tavolo oggi</option>';
+      return;
+    }
+
+    select.innerHTML = options
+      .map((entry) => `<option value="${entry.slot}">${entry.slot}</option>`)
+      .join('');
+  }
+
   function setupBooking() {
     const dayInput = $('#bDay');
-    const timeSelect = $('#bTime');
     const form = $('#bookingForm');
-
-    timeSelect.innerHTML = cfg.booking.slots
-      .map((slot) => `<option value="${slot}">${slot}</option>`)
-      .join('');
 
     const today = new Date();
     const tomorrow = new Date(today.getTime() + 86400000);
 
     dayInput.min = isoLocal(today);
     dayInput.value = isoLocal(tomorrow);
+    fillTimeSlots();
+    dayInput.addEventListener('change', fillTimeSlots);
 
     form.addEventListener('submit', (event) => {
       event.preventDefault();
 
       const name = $('#bName').value.trim();
       const day = dayInput.value;
+      const time = $('#bTime').value;
 
       if (!day) {
-        toast('Scegli un giorno', '⚠️');
+        toast('Scegli un giorno', 'alert');
+        dayInput.focus();
+        return;
+      }
+      if (!time) {
+        toast('Per oggi non ci sono più tavoli: scegli domani', 'alert');
         dayInput.focus();
         return;
       }
       if (!name) {
-        toast('Scrivi il tuo nome', '⚠️');
+        toast('Scrivi il tuo nome', 'alert');
         $('#bName').focus();
         return;
       }
 
       const people = $('#bPeople').value;
       const area = $('#bArea').value;
-      const time = timeSelect.value;
-
       const dateLabel = new Date(`${day}T12:00:00`).toLocaleDateString(cfg.locale, {
         weekday: 'long', day: 'numeric', month: 'long'
       });
 
       const summary = `${name} · ${people} ${Number(people) === 1 ? 'persona' : 'persone'} · ${dateLabel} alle ${time} · ${area}`;
-
       const waText = `Ciao BAM! Confermo la prenotazione: ${summary}.`;
       const confirm = $('#bookingConfirm');
 
       confirm.hidden = false;
       confirm.innerHTML = `
-        <strong>Prenotazione confermata ✅</strong>
+        <strong>Prenotazione confermata</strong>
         ${esc(summary)}
-        <a class="bc-wa" href="https://wa.me/${cfg.whatsappNumber}?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener">Avvisaci su WhatsApp ↗</a>`;
+        <a class="bc-wa" href="https://wa.me/${cfg.whatsappNumber}?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener">
+          Avvisaci su WhatsApp ${icon('i-arrow')}
+        </a>`;
 
-      toast('Tavolo prenotato! Ci vediamo lì 🍔', '✅');
+      toast('Tavolo prenotato, ci vediamo lì');
       $('#bName').value = '';
       $('#bPhone').value = '';
     });
   }
 
   /* -------------------------------------------------------------------------
-     Carrello: righe, totali, link WhatsApp
+     Carrello
      ---------------------------------------------------------------------- */
   function lineTemplate(line) {
     const lineTotal = store.lineCents(line) * line.qty;
-    const comboLabel = `Menu combo <em>+${eur(cfg.comboPrice)}</em>`;
 
     return `
       <div class="tray-item">
@@ -248,15 +320,20 @@
           <label class="switch">
             <input type="checkbox" data-combo="${esc(line.key)}" ${line.combo ? 'checked' : ''} />
             <span class="switch-track"><span class="switch-thumb"></span></span>
-            <span>${comboLabel}</span>
+            <span>Menu combo <em>+${eur(cfg.comboPrice)}</em></span>
           </label>
-          <button type="button" class="ti-remove" data-action="remove-line" data-key="${esc(line.key)}">Rimuovi</button>
+          <button type="button" class="ti-remove" data-action="remove-line" data-key="${esc(line.key)}"
+                  aria-label="Rimuovi ${esc(line.name)} dal vassoio">
+            ${icon('i-trash')}
+          </button>
         </div>
         <div class="ti-right">
           <div class="qty-ctrl">
-            <button type="button" data-action="qty" data-key="${esc(line.key)}" data-delta="-1" aria-label="Riduci quantità di ${esc(line.name)}">−</button>
-            <span class="q" aria-live="polite">${line.qty}</span>
-            <button type="button" data-action="qty" data-key="${esc(line.key)}" data-delta="1" aria-label="Aumenta quantità di ${esc(line.name)}">+</button>
+            <button type="button" data-action="qty" data-key="${esc(line.key)}" data-delta="-1"
+                    aria-label="Riduci quantità di ${esc(line.name)}">${icon('i-minus')}</button>
+            <span class="q">${line.qty}</span>
+            <button type="button" data-action="qty" data-key="${esc(line.key)}" data-delta="1"
+                    aria-label="Aumenta quantità di ${esc(line.name)}">${icon('i-plus')}</button>
           </div>
           <span class="ti-price">${eurCents(lineTotal)}</span>
         </div>
@@ -265,7 +342,7 @@
 
   function upsellTemplate(state) {
     const suggestions = BAM.menu
-      .filter((item) => item.tags.includes('sides') || item.tags.includes('drinks'))
+      .filter((item) => item.group === 'sides' || item.group === 'drinks')
       .filter((item) => !state.cart.some((line) => line.id === item.id))
       .slice(0, 3);
 
@@ -278,7 +355,8 @@
           ${suggestions.map((item) => `
             <li>
               <span class="tu-name">${esc(item.name)} <em>${eur(item.price)}</em></span>
-              <button type="button" class="tu-add" data-action="add-item" data-id="${esc(item.id)}" aria-label="Aggiungi ${esc(item.name)}">+</button>
+              <button type="button" class="tu-add" data-action="add-item" data-id="${esc(item.id)}"
+                      aria-label="Aggiungi ${esc(item.name)}">${icon('i-plus')}</button>
             </li>`).join('')}
         </ul>
       </div>`;
@@ -286,7 +364,7 @@
 
   function orderText() {
     const { cart } = store.getState();
-    const lines = ['🧾 *Nuovo ordine BAM!*', ''];
+    const lines = ['Nuovo ordine BAM!', ''];
 
     cart.forEach((line) => {
       const combo = line.combo ? ' (Combo + Fries & Drink)' : '';
@@ -294,7 +372,7 @@
       if (line.detail) lines.push(`   ↳ ${line.detail}`);
     });
 
-    lines.push('', `*Totale: ${eurCents(store.totals().cents)}*`, '', '📍 Ritiro asporto / da confermare');
+    lines.push('', `Totale: ${eurCents(store.totals().cents)}`, '', 'Ritiro asporto / da confermare');
     return lines.join('\n');
   }
 
@@ -303,7 +381,6 @@
     const totals = store.totals();
     const hasItems = state.cart.length > 0;
 
-    // Badge + totale nella navbar
     $$('[data-cart-count]').forEach((el) => {
       el.textContent = totals.count;
       el.hidden = totals.count === 0;
@@ -311,7 +388,6 @@
     });
     $$('[data-cart-total]').forEach((el) => { el.textContent = eur(totals.total); });
 
-    // Righe
     const body = $('#drawerBody');
     const activeAction = document.activeElement && document.activeElement.dataset
       ? document.activeElement.dataset.action
@@ -325,7 +401,7 @@
     } else {
       body.innerHTML = `
         <div class="tray-empty">
-          <span class="te-emoji" aria-hidden="true">🧺</span>
+          ${icon('i-basket')}
           <p>Il tuo vassoio è vuoto.<br>Aggiungi qualcosa di croccante.</p>
         </div>`;
     }
@@ -336,7 +412,6 @@
       if (again) again.focus({ preventScroll: true });
     }
 
-    // Totali: subtotale e combo compaiono solo quando servono davvero
     const baseCents = state.cart.reduce((sum, line) => sum + store.toCents(line.price) * line.qty, 0);
     const comboCount = state.cart.filter((line) => line.combo).reduce((n, line) => n + line.qty, 0);
     const rows = [];
@@ -348,7 +423,6 @@
     rows.push(`<div class="row total"><span>Totale</span><strong>${eurCents(totals.cents)}</strong></div>`);
     $('#trayTotals').innerHTML = rows.join('');
 
-    // Dividi il conto
     const split = $('#splitBill');
     split.hidden = !hasItems;
     if (hasItems) {
@@ -359,7 +433,6 @@
       $('#splitResult').textContent = eur(totals.total / state.split);
     }
 
-    // Azioni
     const wa = $('#whatsappBtn');
     if (hasItems) {
       wa.href = `https://wa.me/${cfg.whatsappNumber}?text=${encodeURIComponent(orderText())}`;
@@ -483,7 +556,7 @@
       store.addMenuItem(item);
       el.classList.add('is-pulsing');
       window.setTimeout(() => el.classList.remove('is-pulsing'), 520);
-      toast('Aggiunto al vassoio', '🧺');
+      toast('Aggiunto al vassoio', 'cart');
     },
 
     'open-cart'() { openDrawer(); },
@@ -498,8 +571,8 @@
     'clear-search'() {
       const input = $('#menuSearch');
       input.value = '';
+      $('.search-clear').hidden = true;
       store.setQuery('');
-      $('#menuSearch').parentElement.querySelector('.search-clear').hidden = true;
       applyFilters();
       input.focus();
     },
@@ -516,7 +589,7 @@
         price: store.builderCents() / 100,
         detail: store.builderDetail()
       });
-      toast('Il tuo burger è nel vassoio', '🛠️');
+      toast('Il tuo burger è nel vassoio', 'cart');
     },
 
     qty(el) {
@@ -525,18 +598,18 @@
 
     'remove-line'(el) {
       store.removeLine(el.dataset.key);
-      toast('Rimosso dal vassoio', '🗑️');
+      toast('Rimosso dal vassoio');
     },
 
     async 'copy-order'() {
       if (!store.getState().cart.length) return;
       const ok = await copyText(orderText());
-      toast(ok ? 'Ordine copiato: incollalo dove vuoi' : 'Copia non disponibile', ok ? '📋' : '⚠️');
+      toast(ok ? 'Ordine copiato: incollalo dove vuoi' : 'Copia non disponibile', ok ? 'ok' : 'alert');
     },
 
     async copy(el) {
       const ok = await copyText(el.dataset.copy || '');
-      toast(ok ? 'Indirizzo copiato' : 'Copia non disponibile', ok ? '📋' : '⚠️');
+      toast(ok ? 'Indirizzo copiato' : 'Copia non disponibile', ok ? 'ok' : 'alert');
     }
   };
 
@@ -551,13 +624,11 @@
       if (handler) handler(target, event);
     });
 
-    // Combo: checkbox dentro il drawer
     document.addEventListener('change', (event) => {
       const combo = event.target.closest('[data-combo]');
       if (combo) store.toggleCombo(combo.dataset.combo);
     });
 
-    // Ricerca con debounce
     const search = $('#menuSearch');
     const clear = $('.search-clear');
     let timer = 0;
@@ -582,18 +653,15 @@
       }
     });
 
-    // Dividi il conto
     $('#splitRange').addEventListener('input', (event) => {
       store.setSplit(event.target.value);
     });
 
-    // Drawer
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') closeDrawer();
       trapFocus(event);
     });
 
-    // Torna su con il logo
     $('.nav-logo').addEventListener('click', (event) => {
       event.preventDefault();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -603,50 +671,8 @@
   }
 
   /* -------------------------------------------------------------------------
-     Effetti: tilt, reveal, nav attiva, progress
+     Effetti: nav attiva, progress
      ---------------------------------------------------------------------- */
-  function setupTilt() {
-    const plate = $('[data-tilt]');
-    if (!plate || !window.matchMedia('(pointer: fine)').matches) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    let frame = 0;
-    let dx = 0;
-    let dy = 0;
-
-    window.addEventListener('mousemove', (event) => {
-      dx = (event.clientX / window.innerWidth - 0.5) * 2;
-      dy = (event.clientY / window.innerHeight - 0.5) * 2;
-      if (frame) return;
-      frame = window.requestAnimationFrame(() => {
-        frame = 0;
-        plate.style.transform = `perspective(900px) rotateY(${(dx * 7).toFixed(2)}deg) rotateX(${(-dy * 7).toFixed(2)}deg) translateY(${(dy * -5).toFixed(2)}px)`;
-      });
-    }, { passive: true });
-
-    document.addEventListener('mouseleave', () => { plate.style.transform = ''; });
-  }
-
-  function setupReveal() {
-    const items = $$('.reveal');
-    if (!items.length) return;
-
-    if (!('IntersectionObserver' in window)) {
-      items.forEach((el) => el.classList.add('is-in'));
-      return;
-    }
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add('is-in');
-        observer.unobserve(entry.target);
-      });
-    }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
-
-    items.forEach((el) => observer.observe(el));
-  }
-
   function setupNavState() {
     const ids = ['menu', 'builder', 'prenota'];
     const sections = ids.map((id) => document.getElementById(id)).filter(Boolean);
@@ -690,7 +716,7 @@
      Init
      ---------------------------------------------------------------------- */
   function init() {
-    buildMarquees();
+    buildClaims();
     renderChips();
     renderMenu();
     renderBuilder();
@@ -704,13 +730,12 @@
     });
 
     renderCart();
+    applyFilters();
+    renderStatus();
+    window.setInterval(renderStatus, 60000);
     wireEvents();
-    setupTilt();
-    setupReveal();
     setupNavState();
     setupProgress();
-
-    console.log('%cBAM! ✦ Smashed Hot. Served Loud.', 'color:#FFB800;font-weight:700;font-size:14px');
   }
 
   if (document.readyState === 'loading') {

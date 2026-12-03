@@ -5,24 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0B0B0C" />
   <title>BAM! — Smashed Hot. Served Loud.</title>
-  <meta name="description" content="Smash burger croccanti, potato bun tostati al burro e salse homemade. Ordina su WhatsApp, crea il tuo burger o prenota il tavolo." />
+  <meta name="description" content="Smash burger croccanti, potato bun tostati al burro e salse fatte in casa. Ordina su WhatsApp, componi il tuo burger o prenota il tavolo a Milano." />
+  <link rel="canonical" href="https://bam-burger-three.vercel.app/" />
 
-  <!-- Social -->
-  <meta property="og:type" content="restaurant" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="BAM!" />
   <meta property="og:title" content="BAM! — Smashed Hot. Served Loud." />
-  <meta property="og:description" content="Smash burger croccanti, potato bun e salse homemade. Zero surgelati." />
+  <meta property="og:description" content="Smash burger croccanti, potato bun e salse fatte in casa. Zero surgelati, a Milano." />
+  <meta property="og:url" content="https://bam-burger-three.vercel.app/" />
+  <meta property="og:image" content="https://bam-burger-three.vercel.app/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Un double smash burger BAM! con cheddar fuso su fondo nero" />
   <meta property="og:locale" content="it_IT" />
   <meta name="twitter:card" content="summary_large_image" />
 
-  <!-- Icona: SVG inline, nessuna richiesta extra -->
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B0B0C'/%3E%3Ctext x='32' y='46' font-family='Arial Black,Arial,sans-serif' font-size='34' font-weight='900' text-anchor='middle' fill='%23FFB800'%3EB!%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B0B0C'/%3E%3Ctext x='32' y='45' font-family='Arial Black,Arial,sans-serif' font-size='32' font-weight='900' text-anchor='middle' fill='%23FFB800'%3EB!%3C/text%3E%3C/svg%3E" />
 
-  <!-- Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <!-- Stili: token → componenti → sezioni -->
+  <link rel="preload" as="image" href="assets/img/hero-burger.webp" fetchpriority="high" />
+
   <link rel="stylesheet" href="assets/css/tokens.css" />
   <link rel="stylesheet" href="assets/css/components.css" />
   <link rel="stylesheet" href="assets/css/sections.css" />
@@ -33,9 +38,12 @@
     "@type": "Restaurant",
     "name": "BAM!",
     "slogan": "Smashed Hot. Served Loud.",
+    "description": "Smash burger croccanti, potato bun tostati al burro e salse fatte in casa.",
+    "image": "https://bam-burger-three.vercel.app/og-image.png",
     "servesCuisine": ["Hamburger", "American"],
     "priceRange": "€€",
     "telephone": "+39 333 123 4567",
+    "acceptsReservations": "True",
     "address": {
       "@type": "PostalAddress",
       "streetAddress": "Via del Popolo 42",
@@ -46,7 +54,8 @@
     "openingHoursSpecification": [
       { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Sunday"], "opens": "12:00", "closes": "23:00" },
       { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Friday","Saturday"], "opens": "12:00", "closes": "00:00" }
-    ]
+    ],
+    "hasMenu": "https://bam-burger-three.vercel.app/#menu"
   }
   </script>
 </head>
@@ -56,6 +65,40 @@
 
   <div id="scrollProgress" aria-hidden="true"></div>
 
+  <!-- Sistema di icone: sprite SVG, un solo tratto e un solo peso -->
+  <svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <symbol id="i-burger" viewBox="0 0 24 24">
+      <path d="M3.2 9.8a8.8 8.8 0 0 1 17.6 0Z"/>
+      <path d="M3 13h18"/>
+      <path d="M4.2 16h15.6"/>
+      <path d="M4 18.7h16a1.7 1.7 0 0 1-1.7 1.7H5.7A1.7 1.7 0 0 1 4 18.7Z"/>
+    </symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24">
+      <path d="M4 7h8.5"/><circle cx="15.4" cy="7" r="2.2"/><path d="M17.6 7H20"/>
+      <path d="M4 12h2.6"/><circle cx="9.5" cy="12" r="2.2"/><path d="M11.7 12H20"/>
+      <path d="M4 17h9.4"/><circle cx="16.3" cy="17" r="2.2"/><path d="M18.5 17H20"/>
+    </symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24">
+      <rect x="3.2" y="5.2" width="17.6" height="15.6" rx="2.2"/>
+      <path d="M8 3.2v4M16 3.2v4M3.2 10h17.6"/>
+    </symbol>
+    <symbol id="i-basket" viewBox="0 0 24 24">
+      <path d="M3.4 9.6h17.2l-1.5 8.8a2 2 0 0 1-2 1.6H6.9a2 2 0 0 1-2-1.6Z"/>
+      <path d="M8.2 9.6 12 4.2l3.8 5.4"/>
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.6l4.8 4.8L19.5 7"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24">
+      <path d="M4 7h16M9.2 7V4.8h5.6V7M6.4 7l.9 12.2h9.4L17.6 7"/>
+      <path d="M10.4 11v4.6M13.6 11v4.6"/>
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.4"/><path d="M15.8 15.8 20.4 20.4"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13.4 6.4 19 12l-5.6 5.6"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.8v5.4M12 16.4v.2"/></symbol>
+  </svg>
+
   <!-- ============================================================
        NAVBAR — dock in basso su mobile, pillola flottante su desktop
        ============================================================ -->
@@ -64,12 +107,24 @@
       <a href="#top" class="nav-logo" aria-label="BAM! — torna all'inizio">BAM<span>!</span></a>
 
       <ul class="nav-links">
-        <li><a href="#menu" class="nav-link" data-nav><span class="ico" aria-hidden="true">🍔</span><span>Menu</span></a></li>
-        <li><a href="#builder" class="nav-link" data-nav><span class="ico" aria-hidden="true">🛠️</span><span>Crea BAM!</span></a></li>
-        <li><a href="#prenota" class="nav-link" data-nav><span class="ico" aria-hidden="true">📅</span><span>Prenota</span></a></li>
+        <li>
+          <a href="#menu" class="nav-link" data-nav>
+            <svg class="icon" aria-hidden="true"><use href="#i-burger"></use></svg><span>Menu</span>
+          </a>
+        </li>
+        <li>
+          <a href="#builder" class="nav-link" data-nav>
+            <svg class="icon" aria-hidden="true"><use href="#i-sliders"></use></svg><span>Crea BAM!</span>
+          </a>
+        </li>
+        <li>
+          <a href="#prenota" class="nav-link" data-nav>
+            <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg><span>Prenota</span>
+          </a>
+        </li>
         <li>
           <button type="button" class="nav-link" data-action="open-cart" aria-haspopup="dialog" aria-controls="drawer" aria-expanded="false">
-            <span class="ico" aria-hidden="true">🧺</span><span>Vassoio</span>
+            <svg class="icon" aria-hidden="true"><use href="#i-basket"></use></svg><span>Vassoio</span>
             <span class="badge" data-cart-count hidden>0</span>
           </button>
         </li>
@@ -90,15 +145,15 @@
       <div class="hero-glow" aria-hidden="true"></div>
       <div class="wrap hero-grid">
         <div class="hero-copy">
-          <p class="live-pill">
-            <span class="dot-live" aria-hidden="true"></span>
-            Piastra rovente · Aperti fino alle 00:00
+          <p class="status">
+            <span class="dot-live" id="statusDot" aria-hidden="true"></span>
+            <span id="openStatus">Aperti fino alle 23:00</span> · Via del Popolo 42, Milano
           </p>
 
           <h1 class="hero-title">
-            <span class="line">Smashed</span>
-            <span class="line accent">hot.</span>
-            <span class="line">daily<span class="excl">!</span></span>
+            <span>Smashed</span>
+            <span class="accent">hot.</span>
+            <span>daily!</span>
           </h1>
 
           <p class="hero-sub">
@@ -111,81 +166,53 @@
             <a href="#menu" class="btn btn-primary">Esplora il menu</a>
             <a href="#builder" class="btn btn-ghost">Crea il tuo BAM!</a>
           </div>
-
-          <dl class="hero-stats">
-            <div><dt>Grammi</dt><dd>180 g</dd></div>
-            <div><dt>Manzo</dt><dd>100%</dd></div>
-            <div><dt>Surgelati</dt><dd>0</dd></div>
-          </dl>
         </div>
 
-        <!-- Burger illustrato: puro CSS, zero immagini da scaricare -->
-        <div class="hero-visual">
-          <div class="plate" data-tilt aria-hidden="true">
-            <div class="plate-ring"></div>
-            <div class="burger-art">
-              <span class="layer bun-top"><span class="sesame"></span></span>
-              <span class="layer cheese"></span>
-              <span class="layer patty"></span>
-              <span class="layer cheese c2"></span>
-              <span class="layer patty p2"></span>
-              <span class="layer bun-bottom"></span>
-            </div>
-            <span class="sticker s1">🔥 Smash 180 g</span>
-            <span class="sticker s2">Cheddar fuso</span>
-          </div>
-        </div>
+        <figure class="hero-media">
+          <img src="assets/img/hero-burger.webp" width="1000" height="714" class="photo-blend"
+               alt="Double smash burger BAM! con doppio cheddar fuso e pane al sesamo"
+               fetchpriority="high" decoding="async" />
+        </figure>
       </div>
     </header>
 
     <!-- ============================================================
-         MARQUEE
+         CLAIM BAND — fascia ferma (non un nastro scorrevole)
          ============================================================ -->
-    <div class="marquee-band" aria-hidden="true">
-      <div class="marquee-track" id="marquee1"></div>
-    </div>
-    <div class="marquee-band reverse" aria-hidden="true">
-      <div class="marquee-track" id="marquee2"></div>
+    <div class="claim-band">
+      <div class="wrap claim-inner" id="claims"></div>
     </div>
 
     <!-- ============================================================
          DROP DEL MESE
          ============================================================ -->
-    <section class="section section-cream" aria-labelledby="dropTitle">
-      <div class="wrap">
-        <p class="eyebrow">Drop del mese</p>
-        <h2 class="section-title" id="dropTitle">Edizione limitata</h2>
-        <p class="section-intro">Una combo esplosiva, disponibile solo fino a fine mese. Quando finisce, finisce davvero.</p>
+    <section class="section section-cream" id="drop" aria-labelledby="dropTitle">
+      <div class="wrap drop-grid">
+        <div class="drop-copy">
+          <h2 class="section-title" id="dropTitle">Il drop<br>del mese</h2>
+          <p class="drop-text">
+            Doppio smash, cheddar fuso, crema al tartufo, cipolla crispy e bacon.
+            Disponibile solo fino a fine mese: quando finisce, finisce davvero.
+          </p>
 
-        <div class="bento">
-          <article class="bento-card bento-main reveal">
-            <div class="bento-main-top">
-              <span class="bento-label">🔥 Novità</span>
-              <h3>The Truffle <span>Bomb</span></h3>
-              <p>Doppio smash, cheddar fuso, crema al tartufo, cipolla crispy e bacon. Un'esplosione che non dimentichi.</p>
-            </div>
-            <div class="bento-main-foot">
-              <div class="bento-price">€13,90</div>
-              <button type="button" class="btn btn-primary" data-action="add-item" data-id="truffle-bomb">
-                Aggiungi al vassoio
-              </button>
-            </div>
-          </article>
+          <div class="drop-buy">
+            <span class="drop-price">€13,90</span>
+            <button type="button" class="btn btn-primary" data-action="add-item" data-id="truffle-bomb">
+              Aggiungi al vassoio
+            </button>
+          </div>
 
-          <article class="bento-card bento-side reveal" style="--d:.06s">
-            <span class="bs-emoji" aria-hidden="true">🍔</span>
-            <h4>Classic BAM!</h4>
-            <p>Il best seller intramontabile. Crosta perfetta, cheddar, BAM! Sauce.</p>
-            <span class="bs-price">€9,50</span>
-          </article>
-
-          <article class="bento-card bento-side reveal" style="--d:.12s">
-            <span class="bs-emoji" aria-hidden="true">🔥</span>
-            <h4>Spicy Dynamite</h4>
-            <p>Per chi non teme il fuoco: jalapeño, chipotle mayo e hot honey.</p>
-            <span class="bs-price">€11,00</span>
-          </article>
+          <p class="drop-note">
+            <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+            Contiene glutine, latte, uova. Chiedi al banco per gli allergeni.
+          </p>
         </div>
+
+        <figure class="drop-media">
+          <img src="assets/img/truffle-bomb.webp" width="820" height="820"
+               alt="The Truffle Bomb: doppio smash con cipolla crispy, bacon e tartufo"
+               loading="lazy" decoding="async" />
+        </figure>
       </div>
     </section>
 
@@ -194,23 +221,28 @@
          ============================================================ -->
     <section class="section section-dark" id="menu" aria-labelledby="menuTitle">
       <div class="wrap">
-        <p class="eyebrow">Menu completo</p>
         <div class="section-head">
           <h2 class="section-title" id="menuTitle">Scegli il tuo BAM!</h2>
-          <p class="section-intro">Filtra per categoria o cerca un ingrediente. Ogni burger è smashato al momento.</p>
+          <p class="section-intro">Venti voci, nessun surgelato. Filtra per categoria o cerca un ingrediente: ogni burger è smashato al momento.</p>
         </div>
 
         <div class="menu-toolbar">
           <div class="search-wrap">
-            <span class="s-ico" aria-hidden="true">🔎</span>
-            <input type="search" id="menuSearch" placeholder="Cerca per nome o ingrediente (es. jalapeño, bacon, tartufo…)" aria-label="Cerca nel menu" autocomplete="off" />
-            <button type="button" class="search-clear" data-action="clear-search" aria-label="Cancella ricerca" hidden>✕</button>
+            <svg class="icon search-ico" aria-hidden="true"><use href="#i-search"></use></svg>
+            <input type="search" id="menuSearch" placeholder="Cerca un ingrediente (jalapeño, bacon, tartufo…)" aria-label="Cerca nel menu" autocomplete="off" />
+            <button type="button" class="search-clear" data-action="clear-search" aria-label="Cancella ricerca" hidden>
+              <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+            </button>
           </div>
-          <div class="chip-row" id="filterChips" role="group" aria-label="Filtri menu"></div>
+          <div class="chip-row" id="filterChips" role="group" aria-label="Filtra il menu"></div>
         </div>
 
-        <div class="menu-grid" id="menuGrid"></div>
-        <p class="empty-state" id="emptyState" hidden>Nessun risultato. Prova un altro ingrediente 🍔</p>
+        <p class="menu-count" id="menuCount" role="status" aria-live="polite"></p>
+
+        <div class="menu-groups" id="menuGroups"></div>
+        <p class="empty-state" id="emptyState" hidden>
+          Nessun piatto con questo ingrediente. Prova con “bacon”, “tartufo” o “jalapeño”.
+        </p>
 
         <noscript>
           <p class="empty-state">Per sfogliare il menu interattivo serve JavaScript. Scrivici su WhatsApp al +39 333 123 4567 e ti mandiamo il menu aggiornato.</p>
@@ -219,18 +251,43 @@
     </section>
 
     <!-- ============================================================
+         SPOTLIGHT FRIES
+         ============================================================ -->
+    <section class="fries-band" id="fries" aria-labelledby="friesTitle">
+      <div class="wrap fries-grid">
+        <figure class="fries-media">
+          <img src="assets/img/loaded-fries.webp" width="720" height="720" class="photo-blend"
+               alt="Loaded fries BAM! con cheddar fuso, bacon croccante e cipolla crispy"
+               loading="lazy" decoding="async" />
+        </figure>
+
+        <div class="fries-copy">
+          <h2 class="fries-title" id="friesTitle">Le patate non sono un contorno</h2>
+          <p class="fries-text">
+            Doppia frittura, buccia lasciata, sale affumicato. Poi cheddar fuso, bacon
+            e cipolla crispy: da contorno diventano il motivo per cui torni.
+          </p>
+          <div class="fries-buy">
+            <span class="fries-price">€6,50</span>
+            <button type="button" class="btn btn-primary" data-action="add-item" data-id="loaded-cheddar">
+              Aggiungi al vassoio
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
          BUILDER + PRENOTAZIONE
          ============================================================ -->
     <section class="section section-cream" id="builder" aria-labelledby="builderTitle">
       <div class="wrap">
-        <p class="eyebrow">Smash builder live</p>
         <div class="section-head">
           <h2 class="section-title" id="builderTitle">Crea il tuo BAM!</h2>
-          <p class="section-intro">Assembla il tuo burger ideale: il prezzo si aggiorna in tempo reale, strato dopo strato.</p>
+          <p class="section-intro">Assembla il burger ideale: il prezzo si aggiorna strato dopo strato, mentre scegli.</p>
         </div>
 
         <div class="split-grid">
-          <!-- Builder -->
           <div class="panel">
             <!-- Gli step sono generati da BAM.builderGroups (assets/js/data.js) -->
             <div id="builderSteps"></div>
@@ -246,16 +303,14 @@
               </div>
             </div>
 
-            <button type="button" class="btn btn-hot btn-block" data-action="add-custom" style="margin-top:18px;">
+            <button type="button" class="btn btn-hot btn-block" data-action="add-custom" style="margin-top:16px;">
               Metti nel vassoio
             </button>
           </div>
 
-          <!-- Prenotazione -->
-          <div class="panel-cream" id="prenota">
-            <p class="eyebrow">Salto coda</p>
-            <h2 class="section-title panel-title">Prenota un tavolo</h2>
-            <p class="panel-sub">Compila i campi, ti confermiamo subito la disponibilità.</p>
+          <div class="booking" id="prenota">
+            <h2 class="booking-title">Prenota un tavolo</h2>
+            <p class="booking-sub">Compila i campi: ti confermiamo subito la disponibilità.</p>
 
             <form id="bookingForm" class="form-grid" novalidate>
               <div class="form-row two">
@@ -300,7 +355,7 @@
               <button type="submit" class="btn btn-primary btn-block">Conferma prenotazione</button>
             </form>
 
-            <p class="form-note">Nessuna carta di credito richiesta. Per gruppi oltre 8 persone, scrivici su WhatsApp.</p>
+            <p class="form-note">Nessuna carta di credito. Per gruppi oltre 8 persone scrivici su WhatsApp.</p>
             <div class="booking-confirm" id="bookingConfirm" role="status" aria-live="polite" hidden></div>
           </div>
         </div>
@@ -333,18 +388,20 @@
         <div>
           <h4>Dove siamo</h4>
           <p>Via del Popolo 42<br>20100 Milano</p>
-          <button type="button" class="copy-btn" data-action="copy" data-copy="Via del Popolo 42, 20100 Milano">📋 Copia indirizzo</button>
-          <p class="footer-link"><a href="https://maps.google.com/?q=Via+del+Popolo+42+Milano" target="_blank" rel="noopener">Apri in Google Maps ↗</a></p>
+          <button type="button" class="copy-btn" data-action="copy" data-copy="Via del Popolo 42, 20100 Milano">
+            Copia indirizzo
+          </button>
+          <p class="footer-link"><a href="https://maps.google.com/?q=Via+del+Popolo+42+Milano" target="_blank" rel="noopener">Apri in Google Maps</a></p>
         </div>
 
         <div>
           <h4>Orari</h4>
-          <ul>
-            <li>Lun – Gio · 12:00 – 23:00</li>
-            <li>Ven – Sab · 12:00 – 00:00</li>
-            <li>Dom · 12:00 – 23:00</li>
+          <ul class="hours">
+            <li><span>Lun – Gio</span><span>12:00 – 23:00</span></li>
+            <li><span>Ven – Sab</span><span>12:00 – 00:00</span></li>
+            <li><span>Dom</span><span>12:00 – 23:00</span></li>
           </ul>
-          <p class="footer-small">Piastra sempre calda. Ultimo ordine 30 minuti prima.</p>
+          <p class="footer-small">Ultimo ordine 30 minuti prima.</p>
         </div>
       </div>
 
@@ -364,7 +421,9 @@
   <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
     <div class="drawer-head">
       <h2 id="drawerTitle">Il tuo vassoio</h2>
-      <button type="button" class="close-btn" data-action="close-cart" aria-label="Chiudi vassoio">✕</button>
+      <button type="button" class="close-btn" data-action="close-cart" aria-label="Chiudi vassoio">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+      </button>
     </div>
 
     <div class="drawer-body" id="drawerBody"></div>
@@ -382,15 +441,14 @@
       <div class="tray-totals" id="trayTotals"></div>
 
       <div class="tray-actions">
-        <button type="button" class="btn btn-primary btn-block" data-action="copy-order">📋 Copia ordine</button>
-        <a class="btn btn-hot btn-block" id="whatsappBtn" href="#" target="_blank" rel="noopener">💬 Invia su WhatsApp</a>
+        <button type="button" class="btn btn-primary btn-block" data-action="copy-order">Copia ordine</button>
+        <a class="btn btn-hot btn-block" id="whatsappBtn" href="#" target="_blank" rel="noopener">Invia su WhatsApp</a>
       </div>
     </div>
   </aside>
 
   <div id="toast" role="status" aria-live="polite"></div>
 
-  <!-- JS: dati → stato → interfaccia. Nessun build step, nessuna dipendenza. -->
   <script src="assets/js/data.js" defer></script>
   <script src="assets/js/store.js" defer></script>
   <script src="assets/js/app.js" defer></script>

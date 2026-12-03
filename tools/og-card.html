@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Familjen+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  /* Sorgente della og-image.png (1200×630). Renderizzata con Chromium:
+     npx playwright screenshot --viewport-size=1200,630 tools/og-card.html og-image.png */
+  * { margin: 0; box-sizing: border-box; }
+  html, body { width: 1200px; height: 630px; }
+  body {
+    background: #0B0B0C;
+    color: #F7F2E8;
+    font-family: 'Familjen Grotesk', system-ui, sans-serif;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    position: relative;
+  }
+  .copy { position: relative; padding-left: 80px; width: 620px; }
+  .logo {
+    font-family: 'Archivo Black', sans-serif;
+    font-size: 132px;
+    line-height: .82;
+    letter-spacing: -.04em;
+    margin-bottom: 26px;
+  }
+  .logo span { color: #FFB800; }
+  .tag {
+    font-family: 'Archivo Black', sans-serif;
+    font-size: 34px;
+    line-height: 1.05;
+    letter-spacing: -.02em;
+    text-transform: uppercase;
+    color: #FFB800;
+    margin-bottom: 22px;
+  }
+  .line { font-size: 23px; color: rgba(247, 242, 232, .76); }
+  .rule { width: 72px; height: 4px; background: #FF3B1F; margin: 26px 0 20px; }
+  .burger {
+    position: absolute;
+    right: -30px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 640px;
+    mix-blend-mode: lighten;
+    -webkit-mask-image: radial-gradient(ellipse closest-side at 50% 50%, #000 84%, transparent 100%);
+    mask-image: radial-gradient(ellipse closest-side at 50% 50%, #000 84%, transparent 100%);
+  }
+</style>
+</head>
+<body>
+  <div class="copy">
+    <div class="logo">BAM<span>!</span></div>
+    <div class="tag">Smashed hot.<br>Served loud.</div>
+    <div class="rule"></div>
+    <div class="line">Smash burger · Potato bun · Salse fatte in casa</div>
+    <div class="line">Via del Popolo 42, Milano</div>
+  </div>
+  <img class="burger" src="../assets/img/hero-burger.webp" alt="" />
+</body>
+</html>

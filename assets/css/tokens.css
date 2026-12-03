@@ -13,35 +13,34 @@
   --c-ink-2:          #131315;
   --c-ink-3:          #1C1C1F;
   --c-cream:          #F7F2E8;
-  --c-cream-2:        #EDE4D3;
+  --c-cream-2:        #EFE7D8;
   --c-white:          #FFFFFF;
   --c-cheddar:        #FFB800;
-  --c-cheddar-deep:   #C98F00;
+  --c-cheddar-deep:   #A87400;
   --c-hot:            #FF3B1F;
-  --c-hot-deep:       #C22B12;
+  --c-hot-deep:       #B72E14;
 
   /* Testo */
   --c-text-on-cream:  #14140F;
-  --c-muted:          #6B6459;
-  --c-muted-dark:     rgba(247, 242, 232, .62);
+  --c-muted:          #5F594F;
+  --c-muted-dark:     rgba(247, 242, 232, .66);
   --c-faint-dark:     rgba(247, 242, 232, .52);
 
   /* Linee */
-  --line-dark:        rgba(247, 242, 232, .14);
-  --line-cream:       rgba(20, 20, 15, .12);
-  --line-strong:      rgba(20, 20, 15, .22);
+  --line-dark:        rgba(247, 242, 232, .16);
+  --line-cream:       rgba(20, 20, 15, .14);
 
   /* Tipografia */
-  --font-display: 'Archivo Black', 'Arial Black', Impact, sans-serif;
-  --font-body: 'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Archivo Black', 'Helvetica Neue', Arial, sans-serif;
+  --font-body: 'Familjen Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --fs--1: clamp(.75rem, .73rem + .12vw, .82rem);
   --fs-0:  clamp(.95rem, .92rem + .16vw, 1.05rem);
   --fs-1:  clamp(1.05rem, 1rem + .35vw, 1.22rem);
-  --fs-2:  clamp(1.3rem, 1.12rem + .9vw, 1.75rem);
-  --fs-3:  clamp(1.75rem, 1.35rem + 2vw, 2.9rem);
-  --fs-4:  clamp(2.3rem, 1.5rem + 3.6vw, 4.2rem);
-  --fs-5:  clamp(3.1rem, 1.7rem + 7.6vw, 7rem);
+  --fs-2:  clamp(1.3rem, 1.12rem + .8vw, 1.7rem);
+  --fs-3:  clamp(1.85rem, 1.35rem + 2.2vw, 3rem);
+  --fs-4:  clamp(2.4rem, 1.6rem + 3.6vw, 4.4rem);
+  --fs-5:  clamp(2.9rem, 1.7rem + 6.4vw, 6rem);
 
   /* Spaziature (scala 4pt) */
   --sp-1: .25rem;
@@ -55,27 +54,24 @@
   --sp-9: 6rem;
 
   /* Layout */
-  --gutter: clamp(1rem, 4vw, 2rem);
-  --container: 1240px;
+  --gutter: clamp(1.15rem, 4vw, 2.5rem);
+  --container: 1200px;
   --nav-h: 68px;
 
-  /* Raggi */
-  --r-sm: 10px;
-  --r-md: 16px;
-  --r-lg: 24px;
-  --r-xl: 32px;
+  /* Raggi — card 16px, controlli piccoli a pillola */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
   --r-pill: 999px;
 
-  /* Ombre */
-  --shadow-sm: 0 2px 8px -4px rgba(0, 0, 0, .4);
-  --shadow-md: 0 18px 40px -26px rgba(0, 0, 0, .65);
-  --shadow-lift: 0 26px 60px -30px rgba(0, 0, 0, .55);
-  --shadow-hard: 6px 6px 0 var(--c-ink);
-  --glow-cheddar: 0 0 0 1px rgba(255, 184, 0, .4), 0 18px 44px -22px rgba(255, 184, 0, .55);
+  /* Elevazione: una sola dichiarazione per superficie */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .28);
+  --shadow-md: 0 18px 40px -28px rgba(0, 0, 0, .65);
+  --shadow-lg: 0 40px 70px -50px rgba(0, 0, 0, .8);
 
-  /* Movimento */
+  /* Movimento — solo decelerazioni esponenziali, nessun rimbalzo */
   --ease-out: cubic-bezier(.16, 1, .3, 1);
-  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --ease-out-soft: cubic-bezier(.22, .61, .36, 1);
   --dur-1: .18s;
   --dur-2: .3s;
   --dur-3: .45s;
@@ -107,19 +103,13 @@ body {
   padding-bottom: env(safe-area-inset-bottom);
 }
 
-/* Grana sottile su tutto il sito: dà consistenza "stampa" */
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  opacity: .028;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
-}
+[hidden] { display: none !important; }
+
+body.is-locked { overflow: hidden; }
 
 img, svg, video { display: block; max-width: 100%; }
+
+img { height: auto; }
 
 button, input, select, textarea { font: inherit; color: inherit; }
 
@@ -147,11 +137,8 @@ p { text-wrap: pretty; }
 
 ::selection { background: var(--c-cheddar); color: var(--c-ink); }
 
-/* L'attributo hidden deve vincere su qualsiasi display dichiarato dall'autore */
-[hidden] { display: none !important; }
-
-/* Blocco dello scroll quando il drawer è aperto */
-body.is-locked { overflow: hidden; }
+/* Superfici del browser: caret, selezione, focus, scrollbar */
+input, select, textarea { caret-color: var(--c-hot); }
 
 /* ---------------------------------------------------------------------------
    3. FOCUS & ACCESSIBILITÀ
@@ -159,8 +146,9 @@ body.is-locked { overflow: hidden; }
 :focus-visible {
   outline: 2px solid var(--c-cheddar);
   outline-offset: 3px;
-  border-radius: 4px;
+  border-radius: 3px;
 }
+.section-cream :focus-visible { outline-color: var(--c-hot-deep); }
 
 .sr-only {
   position: absolute;
@@ -178,7 +166,7 @@ body.is-locked { overflow: hidden; }
   left: 50%;
   transform: translateX(-50%);
   z-index: 999;
-  padding: .75rem 1.25rem;
+  padding: .7rem 1.2rem;
   border-radius: var(--r-pill);
   background: var(--c-cheddar);
   color: var(--c-ink);
@@ -188,19 +176,37 @@ body.is-locked { overflow: hidden; }
 .skip-link:focus-visible { top: 12px; }
 
 /* ---------------------------------------------------------------------------
-   4. LAYOUT
+   4. ICONE
+   ------------------------------------------------------------------------ */
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.icon {
+  width: 1.15em;
+  height: 1.15em;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------------------------------------------------------------------------
+   5. LAYOUT
    ------------------------------------------------------------------------ */
 .wrap {
-  width: min(var(--container), 100% - (var(--gutter) * 2));
+  width: 100%;
+  max-width: var(--container);
   margin-inline: auto;
 }
 
-.section { padding-block: clamp(3.25rem, 6.5vw, 6rem); }
+/* Il gutter vive sulla sezione: così il fondo colorato resta a filo pagina
+   ma il testo non ci arriva mai addosso. */
+.section { padding: clamp(3.5rem, 7vw, 6.5rem) var(--gutter); }
 
 .section-cream {
   background: var(--c-cream);
   color: var(--c-text-on-cream);
-  border-block: 1px solid var(--line-cream);
 }
 
 .section-dark { background: var(--c-ink); }
@@ -208,29 +214,16 @@ body.is-locked { overflow: hidden; }
 .section-head {
   display: grid;
   gap: var(--sp-3);
-  margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+  margin-bottom: clamp(1.75rem, 3.5vw, 2.75rem);
 }
 
 /* ---------------------------------------------------------------------------
-   5. TIPOGRAFIA DI SEZIONE
+   6. TIPOGRAFIA DI SEZIONE
    ------------------------------------------------------------------------ */
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: .5rem;
-  margin-bottom: var(--sp-3);
-  font-size: var(--fs--1);
-  font-weight: 700;
-  letter-spacing: .16em;
-  text-transform: uppercase;
-  color: var(--c-hot);
-}
-.eyebrow::before { content: "◆"; font-size: .7em; }
-.section-cream .eyebrow { color: var(--c-hot-deep); }
-
 .section-title {
   font-size: var(--fs-3);
-  letter-spacing: -.035em;
+  letter-spacing: -.03em;
+  max-width: 18ch;
 }
 
 .section-intro {
@@ -241,35 +234,20 @@ body.is-locked { overflow: hidden; }
 .section-dark .section-intro { color: var(--c-muted-dark); }
 
 /* ---------------------------------------------------------------------------
-   6. ANIMAZIONI CONDIVISE
+   7. ANIMAZIONI
    ------------------------------------------------------------------------ */
-@keyframes pulse-dot {
-  0%   { box-shadow: 0 0 0 0 rgba(255, 59, 31, .6); }
-  70%  { box-shadow: 0 0 0 10px rgba(255, 59, 31, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(255, 59, 31, 0); }
-}
-
-@keyframes floaty {
-  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
-  50%      { transform: translateY(-12px) rotate(1.5deg); }
-}
-
-@keyframes spin { to { transform: rotate(360deg); } }
-
 @keyframes fade-up {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(8px); }
   to   { opacity: 1; transform: none; }
 }
 
-.reveal {
-  opacity: 0;
-  transform: translateY(18px);
-  transition: opacity .7s var(--ease-out) var(--d, 0s), transform .7s var(--ease-out) var(--d, 0s);
+@keyframes hero-in {
+  from { opacity: 0; transform: scale(1.03); }
+  to   { opacity: 1; transform: none; }
 }
-.reveal.is-in { opacity: 1; transform: none; }
 
 /* ---------------------------------------------------------------------------
-   7. PREFERENZE UTENTE
+   8. PREFERENZE UTENTE
    ------------------------------------------------------------------------ */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -279,11 +257,10 @@ body.is-locked { overflow: hidden; }
     transition-duration: .01ms !important;
     scroll-behavior: auto !important;
   }
-  .reveal { opacity: 1; transform: none; }
 }
 
 /* ---------------------------------------------------------------------------
-   8. SCROLLBAR (solo desktop)
+   9. SCROLLBAR
    ------------------------------------------------------------------------ */
 @media (pointer: fine) {
   ::-webkit-scrollbar { width: 10px; height: 10px; }

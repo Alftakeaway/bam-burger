@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0B0B0C" />
+  <title>Pagina non trovata — BAM!</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B0B0C'/%3E%3Ctext x='32' y='45' font-family='Arial Black,Arial,sans-serif' font-size='32' font-weight='900' text-anchor='middle' fill='%23FFB800'%3EB!%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/tokens.css" />
+  <link rel="stylesheet" href="assets/css/components.css" />
+  <style>
+    .nf {
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: var(--sp-6) var(--gutter);
+      background:
+        radial-gradient(700px 420px at 78% 0%, rgba(255, 59, 31, .16), transparent 62%),
+        var(--c-ink);
+      text-align: center;
+    }
+    .nf-inner { max-width: 34rem; display: grid; justify-items: center; gap: var(--sp-4); }
+    .nf-logo { font-family: var(--font-display); font-size: 2.4rem; letter-spacing: -.04em; }
+    .nf-logo span { color: var(--c-hot); }
+    .nf h1 { font-size: clamp(2.2rem, 7vw, 3.6rem); }
+    .nf p { color: var(--c-muted-dark); max-width: 38ch; }
+    .nf p strong { color: var(--c-cream); }
+    .nf-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); justify-content: center; margin-top: var(--sp-2); }
+  </style>
+</head>
+<body>
+  <main class="nf">
+    <div class="nf-inner">
+      <div class="nf-logo">BAM<span>!</span></div>
+      <h1>Questa pagina è finita in piastra.</h1>
+      <p><strong>Errore 404.</strong> Il link che hai seguito non esiste più. Il menu, però, è sempre caldo.</p>
+      <div class="nf-actions">
+        <a class="btn btn-primary" href="/#menu">Vai al menu</a>
+        <a class="btn btn-ghost" href="/">Torna all'inizio</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
